@@ -150,22 +150,22 @@ final class WebDAVClient {
     // MARK: - 请求与认证
 
     private func perform(_ method: String, url: URL, body: Data? = nil, headers: [String: String] = [:]) async throws -> (Data, HTTPURLResponse) {
-        let first = try await sendOnce(method, url: url, body: body, headers: headers, auth: lastAuth)
-        if first.response.statusCode == 401,
-           let www = first.response.value(forHTTPHeaderField: "WWW-Authenticate"),
+        let (firstData, firstResponse) = try await sendOnce(method, url: url, body: body, headers: headers, auth: lastAuth)
+        if firstResponse.statusCode == 401,
+           let www = firstResponse.value(forHTTPHeaderField: "WWW-Authenticate"),
            !config.username.isEmpty {
             guard let auth = authHeader(for: method, url: url, challenge: www) else {
                 throw WebDAVError.unauthorized("服务器要求登录，但认证方式暂不受支持")
             }
             lastAuth = auth
-            let retry = try await sendOnce(method, url: url, body: body, headers: headers, auth: auth)
-            if retry.response.statusCode == 401 {
+            let (retryData, retryResponse) = try await sendOnce(method, url: url, body: body, headers: headers, auth: auth)
+            if retryResponse.statusCode == 401 {
                 lastAuth = nil
                 throw WebDAVError.unauthorized("用户名或应用密码不正确，请检查 WebDAV 设置")
             }
-            return (retry.data, retry.response)
+            return (retryData, retryResponse)
         }
-        return (first.data, first.response)
+        return (firstData, firstResponse)
     }
 
     private func sendOnce(_ method: String, url: URL, body: Data?, headers: [String: String], auth: String?) async throws -> (Data, HTTPURLResponse) {
@@ -238,7 +238,9 @@ final class WebDAVClient {
 
     private static func etag(from response: HTTPURLResponse) -> String? {
         for (k, v) in response.allHeaderFields {
-            if (k as? String)?.lowercased() == "etag", !v.isEmpty { return v }
+            if (k as? String)?.lowercased() == "etag", let value = v as? String, !value.isEmpty {
+                return value
+            }
         }
         return nil
     }

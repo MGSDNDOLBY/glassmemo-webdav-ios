@@ -3,7 +3,7 @@ import SwiftUI
 struct MemoListView: View {
     let memos: [Memo]
     let layout: MemoLayout
-    var zoom: Namespace.Value? = nil
+    var zoom: Namespace.ID? = nil
     let onOpen: (Memo) -> Void
     let onPin: (Memo) -> Void
     let onDelete: (Memo) -> Void

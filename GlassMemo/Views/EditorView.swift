@@ -4,7 +4,7 @@ struct EditorView: View {
     @EnvironmentObject var store: MemoStore
     @Environment(\.dismiss) private var dismiss
     let memo: Memo
-    let zoom: Namespace.Value
+    let zoom: Namespace.ID
     let onClose: (Memo) -> Void
 
     @State private var current: Memo
@@ -16,7 +16,7 @@ struct EditorView: View {
     @State private var saveTask: Task<Void, Never>?
     @FocusState private var focusTag: Bool
 
-    init(memo: Memo, zoom: Namespace.Value, onClose: @escaping (Memo) -> Void) {
+    init(memo: Memo, zoom: Namespace.ID, onClose: @escaping (Memo) -> Void) {
         self.memo = memo
         self.zoom = zoom
         self.onClose = onClose
@@ -52,7 +52,7 @@ struct EditorView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { formatBar }
         }
-        .applyEditorZoom(zoom: zoom)
+        .applyEditorZoom(sourceID: memo.id, zoom: zoom)
         .onChange(of: title) { _, _ in scheduleSave() }
         .onChange(of: bodyText) { _, _ in scheduleSave() }
         .onDisappear {
@@ -209,10 +209,10 @@ struct EditorView: View {
 
     private func scheduleSave() {
         saveTask?.cancel()
-        saveTask = Task { [weak self] in
+        saveTask = Task {
             try? await Task.sleep(nanoseconds: 650_000_000)
             guard !Task.isCancelled else { return }
-            self?.commitSave()
+            commitSave()
         }
     }
 
@@ -234,9 +234,9 @@ struct EditorView: View {
 
 extension View {
     @ViewBuilder
-    func applyEditorZoom(zoom: Namespace.Value) -> some View {
+    func applyEditorZoom(sourceID: String, zoom: Namespace.ID) -> some View {
         if #available(iOS 18.0, *) {
-            navigationTransition(.zoom, in: zoom)
+            navigationTransition(.zoom(sourceID: sourceID, in: zoom))
         } else {
             self
         }

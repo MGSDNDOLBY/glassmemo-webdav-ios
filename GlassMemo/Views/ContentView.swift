@@ -53,8 +53,8 @@ struct ContentView: View {
             .aweSafeAreaBar(edge: .bottom, spacing: 0) { composer }
             .navigationDestination(item: $editing) { memo in
                 EditorView(memo: memo, zoom: zoom, onClose: { closed in
-                    let t = closed.title.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let b = closed.body.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let t = closed.title.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
+                    let b = closed.body.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
                     if t.isEmpty && b.isEmpty { store.delete(closed) }
                 })
                 .navigationBarHidden(true)

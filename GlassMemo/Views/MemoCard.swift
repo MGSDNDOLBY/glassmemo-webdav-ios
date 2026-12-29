@@ -4,7 +4,7 @@ struct MemoCard: View {
     let memo: Memo
     let colorIndex: Int
     var large: Bool = false
-    var zoom: Namespace.Value? = nil
+    var zoom: Namespace.ID? = nil
     let onOpen: () -> Void
     let onPin: () -> Void
     let onDelete: () -> Void
@@ -89,7 +89,7 @@ struct MemoCard: View {
 
 extension View {
     @ViewBuilder
-    func applyMemoZoom(id: String, namespace: Namespace.Value?) -> some View {
+    func applyMemoZoom(id: String, namespace: Namespace.ID?) -> some View {
         if let namespace, #available(iOS 18.0, *) {
             matchedTransitionSource(id: id, in: namespace)
         } else {
